@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ──────────────────────────────────────────────────────────────────
+   NOAH MMS — global tokens & dark-theme defaults
+   Tokens that don't map cleanly to Tailwind utilities (font-face
+   loading, ::selection, focus-visible) live here.
+   Canonical source: docs/DESIGN_GUIDELINE.md
+   ────────────────────────────────────────────────────────────────── */
+
+@layer base {
+  :root {
+    /* Font stacks — wired into tailwind.config.ts via var(--font-*).
+       The actual font objects are loaded by next/font in app/layout.tsx
+       and bound to these CSS variables there. */
+    --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+    --font-sans:    var(--font-inter),            "Helvetica Neue", Arial, sans-serif;
+    --font-mono:    var(--font-jetbrains-mono),   "Fira Code", "Courier New", monospace;
+  }
+
+  html, body {
+    @apply bg-surface-base text-content-primary;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: theme("colors.brand.red-muted");
+    color: theme("colors.content.primary");
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    color: theme("colors.content.primary");
+    margin: 0;
+    letter-spacing: 0;
+  }
+
+  a {
+    color: theme("colors.content.brand");
+    text-decoration: none;
+    transition: color 150ms ease-out;
+  }
+  a:hover { color: theme("colors.content.brand-hover"); }
+
+  /* §12 — required focus ring on every interactive element. */
+  :where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+    outline: 2px solid theme("colors.brand.red");
+    outline-offset: 2px;
+  }
+
+  /* §11 — respect prefers-reduced-motion globally. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Display type classes — composable utilities for hero text. */
+  .display-2xl { font-family: var(--font-display); font-weight: 800; @apply text-display-2xl; }
+  .display-xl  { font-family: var(--font-display); font-weight: 700; @apply text-display-xl; }
+  .display-lg  { font-family: var(--font-display); font-weight: 700; @apply text-display-lg; }
+
+  /* Tracking-widest helper for decorative uppercase labels. */
+  .tracking-widest-mono { letter-spacing: 0.1em; }
+}

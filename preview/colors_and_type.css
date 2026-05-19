@@ -1,0 +1,227 @@
+/* ──────────────────────────────────────────────────────────────────
+   NOAH MMS — Design Tokens
+   Canonical source: docs/DESIGN_GUIDELINE.md §13 (tailwind.config.ts)
+   Theme: Dark-only (initial release). No light theme.
+   ────────────────────────────────────────────────────────────────── */
+
+/* Inter — self-hosted variable font (see assets/fonts/Inter/) */
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/Inter/Inter-VariableFont_opsz_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('../assets/fonts/Inter/Inter-Italic-VariableFont_opsz_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* JetBrains Mono — self-hosted variable font (see assets/fonts/JetBrainsMono/) */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/JetBrainsMono/JetBrainsMono-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../assets/fonts/JetBrainsMono/JetBrainsMono-Italic-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ── All three brand fonts are now fully self-hosted. No CDN required. ── */
+
+/* Barlow Condensed — self-hosted brand fonts (see fonts/) */
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Thin.ttf') format('truetype'); font-weight: 100; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-ThinItalic.ttf') format('truetype'); font-weight: 100; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-ExtraLight.ttf') format('truetype'); font-weight: 200; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-ExtraLightItalic.ttf') format('truetype'); font-weight: 200; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Light.ttf') format('truetype'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-LightItalic.ttf') format('truetype'); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-MediumItalic.ttf') format('truetype'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-SemiBoldItalic.ttf') format('truetype'); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Bold.ttf') format('truetype'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-BoldItalic.ttf') format('truetype'); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-ExtraBold.ttf') format('truetype'); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-ExtraBoldItalic.ttf') format('truetype'); font-weight: 800; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-Black.ttf') format('truetype'); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Barlow Condensed'; src: url('../assets/fonts/BarlowCondensed/BarlowCondensed-BlackItalic.ttf') format('truetype'); font-weight: 900; font-style: italic; font-display: swap; }
+
+:root {
+  /* ── Brand red ──────────────────────────────────────────────── */
+  --brand-red:        #D42B2B;
+  --brand-red-hover:  #B82222;
+  --brand-red-active: #9C1C1C;
+  --brand-red-muted:  #3D1010;   /* tinted surfaces, active nav bg */
+  --brand-red-subtle: #2A0A0A;   /* faint hover background */
+  --brand-black:      #0D0D0D;
+
+  /* ── Surface (background) scale ─────────────────────────────── */
+  --surface-base:     #0D0D0D;   /* page background */
+  --surface:          #161616;   /* cards, panels */
+  --surface-elevated: #222222;   /* modals, dropdowns, tooltips */
+  --surface-overlay:  #2C2C2C;   /* input fields, hover overlays */
+  --surface-subtle:   #1A1A1A;   /* alt rows, subtle sections */
+
+  /* ── Stroke (border) ────────────────────────────────────────── */
+  --stroke-subtle:    #222222;
+  --stroke:           #333333;
+  --stroke-strong:    #505050;
+  --stroke-brand:     #D42B2B;
+
+  /* ── Content (text) ─────────────────────────────────────────── */
+  --content-primary:      #F2F2F2;
+  --content-secondary:    #A3A3A3;
+  --content-muted:        #666666;
+  --content-inverse:      #0D0D0D;
+  --content-brand:        #D42B2B;
+  --content-brand-hover:  #E85555;
+
+  /* ── Semantic ───────────────────────────────────────────────── */
+  --success:    #22C55E;  --success-bg: #0F2A1A;
+  --warning:    #F59E0B;  --warning-bg: #2A1E08;
+  --error:      #EF4444;  --error-bg:   #2A0F0F;
+  --info:       #3B82F6;  --info-bg:    #0D1A2A;
+
+  /* ── Fonts ──────────────────────────────────────────────────── */
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-sans:    'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* ── Type scale (size / line-height / letter-spacing) ───────── */
+  --fs-display-2xl: 4.5rem;   --lh-display-2xl: 1.05;  --ls-display-2xl: -0.02em;
+  --fs-display-xl:  3.5rem;   --lh-display-xl:  1.1;   --ls-display-xl:  -0.01em;
+  --fs-display-lg:  2.5rem;   --lh-display-lg:  1.15;  --ls-display-lg:  0;
+  --fs-heading-xl:  2rem;     --lh-heading-xl:  1.2;
+  --fs-heading-lg:  1.5rem;   --lh-heading-lg:  1.25;
+  --fs-heading-md:  1.25rem;  --lh-heading-md:  1.3;
+  --fs-heading-sm:  1rem;     --lh-heading-sm:  1.4;
+  --fs-body-lg:     1rem;     --lh-body-lg:     1.625;
+  --fs-body-md:     0.875rem; --lh-body-md:     1.6;
+  --fs-body-sm:     0.75rem;  --lh-body-sm:     1.5;
+  --fs-label-lg:    0.875rem; --lh-label-lg:    1.25; --ls-label-lg: 0.01em;
+  --fs-label-sm:    0.75rem;  --lh-label-sm:    1.2;  --ls-label-sm: 0.02em;
+  --fs-mono:        0.8125rem;--lh-mono:        1.5;
+
+  /* ── Spacing (4px base) ─────────────────────────────────────── */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-14: 56px; --space-16: 64px;
+  --space-20: 80px; --space-24: 96px;
+
+  /* ── Radius ─────────────────────────────────────────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;     /* buttons, inputs, cards */
+  --radius-lg: 12px;    /* panels, sheets */
+  --radius-xl: 16px;    /* large modals */
+  --radius-2xl: 24px;   /* full-bleed heroes */
+  --radius-full: 9999px;
+
+  /* ── Shadows (tuned for dark theme) ─────────────────────────── */
+  --shadow-sm:    0 1px 3px  rgba(0,0,0,0.5);
+  --shadow-md:    0 4px 12px rgba(0,0,0,0.6);
+  --shadow-lg:    0 8px 24px rgba(0,0,0,0.7);
+  --shadow-xl:    0 16px 48px rgba(0,0,0,0.8);
+  --shadow-brand: 0 0 16px rgba(212,43,43,0.35);   /* sparingly */
+
+  /* ── Layout ─────────────────────────────────────────────────── */
+  --w-sidebar:           280px;
+  --w-sidebar-collapsed: 64px;
+  --h-topbar:            64px;
+  --h-topbar-mobile:     56px;
+  --h-bottom-nav:        60px;
+  --max-content:         1440px;
+
+  /* ── Motion ─────────────────────────────────────────────────── */
+  --ease-out:    ease-out;
+  --ease-enter:  cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast:    150ms;
+  --dur-base:    200ms;
+  --dur-slow:    250ms;
+}
+
+/* ──────────────────────────────────────────────────────────────────
+   Element defaults — dark theme baseline.
+   These map *semantic* HTML to NOAH MMS tokens so plain markup looks
+   on-brand without classes. Add classes/utility tokens for variants.
+   ────────────────────────────────────────────────────────────────── */
+
+html, body {
+  background: var(--surface-base);
+  color: var(--content-primary);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body-lg);
+  line-height: var(--lh-body-lg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--brand-red-muted); color: var(--content-primary); }
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: var(--content-primary);
+  margin: 0;
+  letter-spacing: 0;
+}
+
+/* Display: hero banners */
+.display-2xl { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-display-2xl); line-height: var(--lh-display-2xl); letter-spacing: var(--ls-display-2xl); }
+.display-xl  { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-display-xl);  line-height: var(--lh-display-xl);  letter-spacing: var(--ls-display-xl); }
+.display-lg  { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-display-lg);  line-height: var(--lh-display-lg); }
+
+/* Headings */
+h1, .heading-xl { font-family: var(--font-display); font-weight: 700; font-size: var(--fs-heading-xl); line-height: var(--lh-heading-xl); }
+h2, .heading-lg { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-heading-lg); line-height: var(--lh-heading-lg); }
+h3, .heading-md { font-family: var(--font-sans);    font-weight: 600; font-size: var(--fs-heading-md); line-height: var(--lh-heading-md); }
+h4, .heading-sm { font-family: var(--font-sans);    font-weight: 600; font-size: var(--fs-heading-sm); line-height: var(--lh-heading-sm); }
+
+/* Body */
+p, .body-lg  { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-body-lg);  line-height: var(--lh-body-lg); }
+.body-md     { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-body-md);  line-height: var(--lh-body-md); color: var(--content-secondary); }
+.body-sm     { font-family: var(--font-sans); font-weight: 400; font-size: var(--fs-body-sm);  line-height: var(--lh-body-sm); color: var(--content-secondary); }
+
+/* Labels — buttons, chips, badges */
+.label-lg    { font-family: var(--font-sans); font-weight: 500; font-size: var(--fs-label-lg); line-height: var(--lh-label-lg); letter-spacing: var(--ls-label-lg); }
+.label-sm    { font-family: var(--font-sans); font-weight: 500; font-size: var(--fs-label-sm); line-height: var(--lh-label-sm); letter-spacing: var(--ls-label-sm); }
+.label-mono  { font-family: var(--font-mono); font-weight: 400; font-size: var(--fs-label-sm); line-height: var(--lh-label-sm); letter-spacing: var(--ls-label-sm); text-transform: uppercase; }
+
+/* Mono — code, admin data, technical metadata */
+code, kbd, samp, pre, .mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  line-height: var(--lh-mono);
+}
+
+/* Tracking-widest helper for decorative uppercase labels */
+.tracking-widest { letter-spacing: 0.1em; }
+
+/* Links — brand red */
+a { color: var(--content-brand); text-decoration: none; transition: color var(--dur-fast) var(--ease-out); }
+a:hover { color: var(--content-brand-hover); }
+
+/* Focus ring — required on every interactive element (§12) */
+:where(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 2px;
+}
+
+/* Reduce-motion guard (§11) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

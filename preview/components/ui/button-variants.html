@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Button variants</title>
+<link rel="stylesheet" href="../_card.css">
+<style>
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:40px; padding:0 16px; gap:8px; border-radius:8px; font-family:var(--font-sans); font-weight:500; font-size:14px; cursor:pointer; border:0; }
+  .btn-sec { background:transparent; color:#D42B2B; border:1px solid #D42B2B; }
+  .btn-ghost { background:transparent; color:#F2F2F2; }
+  .btn-subtle { background:#2C2C2C; color:#F2F2F2; }
+  .btn-danger { background:#EF4444; color:#FFFFFF; }
+</style></head>
+<body><div class="card">
+  <div style="display:flex; flex-direction:column; gap:14px;">
+    <div class="spread">
+      <button class="btn btn-sec">Add to Library</button>
+      <span class="mono-val">secondary · outlined</span>
+    </div>
+    <div class="spread">
+      <button class="btn btn-ghost">Cancel</button>
+      <span class="mono-val">ghost · hover → surface-overlay</span>
+    </div>
+    <div class="spread">
+      <button class="btn btn-subtle">View Details</button>
+      <span class="mono-val">subtle · panel actions</span>
+    </div>
+    <div class="spread">
+      <button class="btn btn-danger">Delete Title</button>
+      <span class="mono-val">danger · error red, not brand red</span>
+    </div>
+  </div>
+</div></body></html>

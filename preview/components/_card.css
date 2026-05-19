@@ -1,0 +1,43 @@
+/* Preview card chrome — minimal, used by every preview/*.html card */
+@import url('../colors_and_type.css');
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--surface-base);
+  color: var(--content-primary);
+  font-family: var(--font-sans);
+  overflow: hidden;
+}
+
+.card {
+  width: 700px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.row { display: flex; gap: 12px; align-items: center; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.spread { display: flex; justify-content: space-between; align-items: center; }
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--content-secondary);
+  text-transform: uppercase;
+}
+.mono-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--content-muted);
+}
+
+/* color swatch */
+.swatch {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  border: 1px solid var(--stroke-subtle);
+}
+.swatch.tall { aspect-ratio: 3 / 2; }

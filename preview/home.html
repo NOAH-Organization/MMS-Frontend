@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOAH MMS — Home Dashboard</title>
+  <link rel="stylesheet" href="colors_and_type.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; }
+    .app { display: flex; height: 100vh; }
+
+    /* ── Sidebar ──────────────────────────────────────────── */
+    .sidebar {
+      width: var(--w-sidebar); flex-shrink: 0; height: 100vh;
+      display: flex; flex-direction: column;
+      background: #0A0A0A; border-right: 1px solid var(--stroke-subtle);
+      padding: 16px 0 24px;
+    }
+    .sidebar-brand { padding: 0 16px 16px; margin-bottom: 8px; }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; height: 40px; }
+    .brand-icon {
+      width: 32px; height: 32px; background: var(--brand-red);
+      border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-name { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: 0.06em; color: var(--content-primary); }
+    .brand-name em { font-style: normal; color: var(--brand-red); }
+
+    .sidebar-nav { display: flex; flex-direction: column; gap: 2px; padding: 0 12px; flex: 1; overflow-y: auto; }
+    .nav-link {
+      display: flex; align-items: center; gap: 14px;
+      height: 42px; padding: 0 16px; border-radius: var(--radius-md);
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+      border: 1px solid transparent; text-decoration: none; color: var(--content-muted);
+    }
+    .nav-link.active { background: var(--brand-red-muted); border-color: var(--brand-red); color: var(--brand-red); }
+    .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-footer { padding: 0 12px; }
+
+    /* ── Right shell ──────────────────────────────────────── */
+    .right-shell { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface-base); overflow-y: auto; }
+
+    /* ── Topbar ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--h-topbar); padding: 0 32px;
+      display: flex; align-items: center; gap: 24px;
+      background: rgba(23,23,23,0.85); backdrop-filter: blur(24px);
+      border-bottom: 1px solid rgba(255,255,255,0.05); flex-shrink: 0;
+    }
+    .search-field {
+      flex: 1; max-width: 640px; height: 40px; padding: 0 14px;
+      display: flex; align-items: center; gap: 10px;
+      background: #1C1B1B; border: 1px solid var(--stroke-subtle); border-radius: var(--radius-md);
+    }
+    .search-placeholder { font-family: var(--font-sans); font-size: 14px; color: var(--content-muted); }
+    .icon-btn {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--content-secondary); background: none; border: none; cursor: pointer; position: relative;
+    }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px;
+      width: 8px; height: 8px; background: var(--brand-red);
+      border-radius: 9999px; border: 2px solid #171717;
+    }
+    .lang-btn {
+      height: 36px; padding: 0 12px; background: var(--surface-elevated);
+      border-radius: var(--radius-md); display: flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em;
+      color: var(--content-primary); border: none; cursor: pointer;
+    }
+    .flag { width: 16px; height: 12px; border-radius: 1px; flex-shrink: 0; background: linear-gradient(180deg, #012169 33%, #fff 33% 66%, #c8102e 66%); }
+    .avatar { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--stroke-strong); background: linear-gradient(135deg, #4a3a2e, #2c2118); flex-shrink: 0; }
+
+    /* ── Main content ─────────────────────────────────────── */
+    .main { flex: 1; width: 100%; max-width: var(--max-content); margin: 0 auto; padding: 32px; }
+
+    /* ── Hero ─────────────────────────────────────────────── */
+    .hero {
+      position: relative; overflow: hidden; border-radius: var(--radius-md);
+      min-height: 360px; background: var(--surface); margin-bottom: 28px;
+    }
+    .hero-art {
+      position: absolute; right: 0; top: 0; bottom: 0; width: 60%;
+      background: linear-gradient(135deg, hsl(350,55%,16%) 0%, hsl(200,40%,10%) 100%);
+    }
+    .hero-art::before {
+      content: ''; position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 65% 35%, hsla(350,70%,28%,0.45) 0%, transparent 55%),
+        radial-gradient(ellipse at 35% 75%, hsla(200,55%,22%,0.3) 0%, transparent 50%);
+    }
+    .hero-scrim {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(13,13,13,0.97) 0%, rgba(13,13,13,0.75) 42%, rgba(13,13,13,0.08) 100%),
+        linear-gradient(180deg, rgba(13,13,13,0.25) 0%, rgba(13,13,13,0.92) 100%);
+    }
+    .hero-body { position: relative; padding: 40px 48px; display: flex; flex-direction: column; gap: 14px; max-width: 620px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mono-tag {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase;
+      padding: 2px 8px; border-radius: var(--radius-xs); border: 1px solid;
+    }
+    .tag-brand { background: var(--brand-red-muted); border-color: var(--brand-red); color: var(--brand-red); }
+    .tag-outline { background: transparent; border-color: var(--stroke); color: var(--content-secondary); }
+    .hero-title {
+      font-family: var(--font-display); font-weight: 800; font-size: clamp(48px,5vw,68px);
+      line-height: 1.05; letter-spacing: -0.02em; text-transform: uppercase; color: var(--content-primary); margin: 0;
+    }
+    .hero-synopsis { font-family: var(--font-sans); font-size: 15px; line-height: 1.55; color: var(--content-secondary); max-width: 460px; margin: 0; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 4px; }
+    .hero-dots { position: absolute; right: 24px; bottom: 24px; display: flex; gap: 6px; }
+    .dot { width: 6px; height: 6px; border-radius: 9999px; }
+    .dot-on { background: var(--brand-red); }
+    .dot-off { background: var(--surface-overlay); }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .btn {
+      height: 44px; padding: 0 22px; border-radius: var(--radius-md);
+      font-family: var(--font-sans); font-weight: 500; font-size: 14px;
+      display: inline-flex; align-items: center; gap: 8px;
+      cursor: pointer; border: 1px solid transparent; text-decoration: none;
+    }
+    .btn-primary { background: var(--brand-red); color: #0D0D0D; border-color: var(--brand-red); }
+    .btn-subtle { background: var(--surface-elevated); color: var(--content-primary); border-color: var(--stroke); }
+
+    /* ── Section header ───────────────────────────────────── */
+    .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+    .sec-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; text-transform: uppercase; color: var(--content-primary); }
+    .sec-sub { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--content-muted); }
+    .sec-action { margin-left: auto; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--brand-red); text-decoration: none; }
+
+    /* ── Card grids ───────────────────────────────────────── */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 32px; }
+
+    /* ── Manga card ───────────────────────────────────────── */
+    .manga-card { background: var(--surface); border: 1px solid var(--stroke-subtle); border-radius: var(--radius-md); overflow: hidden; cursor: pointer; }
+    .card-cover { position: relative; aspect-ratio: 2/3; }
+    .cover-art { width: 100%; height: 100%; display: block; }
+    .card-badge {
+      position: absolute; top: 8px; left: 8px; padding: 2px 8px;
+      font-family: var(--font-sans); font-weight: 500; font-size: 10px;
+      text-transform: uppercase; border-radius: var(--radius-sm);
+    }
+    .badge-blue  { background: #3B82F6; color: #fff; }
+    .badge-green { background: #22C55E; color: #fff; }
+    .badge-red   { background: var(--brand-red); color: #0D0D0D; }
+    .pct-badge {
+      position: absolute; top: 8px; right: 8px; padding: 2px 8px;
+      background: var(--brand-red); color: #0D0D0D;
+      font-family: var(--font-sans); font-weight: 500; font-size: 10px;
+      text-transform: uppercase; border-radius: var(--radius-sm);
+    }
+    .rating-badge {
+      position: absolute; bottom: 8px; left: 8px; padding: 3px 8px;
+      background: rgba(0,0,0,0.72); color: var(--content-primary);
+      font-family: var(--font-mono); font-size: 11px; border-radius: var(--radius-sm);
+    }
+    .prog-bar { position: absolute; bottom: 0; left: 0; height: 3px; background: var(--brand-red); }
+    .card-info { padding: 10px; }
+    .card-title { font-family: var(--font-sans); font-weight: 600; font-size: 13px; line-height: 1.3; color: var(--content-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-meta { font-family: var(--font-mono); font-size: 11px; color: var(--content-muted); margin-top: 4px; }
+    .card-featured { border-color: var(--brand-red) !important; box-shadow: var(--shadow-brand); }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .footer { padding: 24px 32px; border-top: 1px solid var(--stroke-subtle); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+    .footer-copy { font-family: var(--font-mono); font-size: 11px; color: var(--content-muted); letter-spacing: 0.02em; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-link { font-family: var(--font-mono); font-size: 11px; color: var(--content-muted); text-decoration: none; letter-spacing: 0.02em; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── Sidebar ─────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-wrap">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M3 15V3l12 12V3" stroke="#0D0D0D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="brand-name">NOAH <em>MMS</em></span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a class="nav-link active" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+        Home
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span>
+        Overview
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></span>
+        Library
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+        Explore
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span>
+        Browse
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
+        Blogs
+      </a>
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        Friends
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a class="nav-link" href="#">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
+        Settings
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── Right shell ─────────────────────────────────────── -->
+  <div class="right-shell">
+
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="search-field">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="search-placeholder">Scan archives for titles, authors, or IDs…</span>
+      </div>
+      <button class="icon-btn" aria-label="Notifications">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <button class="lang-btn">
+        <span class="flag"></span>
+        EN
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="avatar"></div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <!-- ── Hero ─────────────────────────────────────────── -->
+      <section class="hero" aria-label="Featured title">
+        <div class="hero-art"></div>
+        <div class="hero-scrim"></div>
+        <div class="hero-body">
+          <div class="tag-row">
+            <span class="mono-tag tag-brand">Sci-Fi</span>
+            <span class="mono-tag tag-brand">Seinen</span>
+            <span class="mono-tag tag-brand">Mystery</span>
+            <span class="mono-tag tag-brand">Action</span>
+          </div>
+          <h1 class="hero-title">Abyssal<br>Protocol</h1>
+          <p class="hero-synopsis">In a world where memories are currency, one rogue archivist discovers the source of the global amnesia — and the cost of remembering.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Continue Chapter 17
+            </a>
+            <a class="btn btn-subtle" href="#">Details</a>
+          </div>
+        </div>
+        <div class="hero-dots" aria-hidden="true">
+          <span class="dot dot-on"></span>
+          <span class="dot dot-off"></span>
+          <span class="dot dot-off"></span>
+          <span class="dot dot-off"></span>
+          <span class="dot dot-off"></span>
+        </div>
+      </section>
+
+      <!-- ── Continue Reading ──────────────────────────────── -->
+      <div class="sec-head">
+        <span class="sec-title">Continue Reading</span>
+        <span class="sec-sub">pick up where you left off</span>
+      </div>
+      <div class="grid-3">
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(350,55%,16%)"/><stop offset="100%" stop-color="hsl(200,35%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c1)"/>
+              <ellipse cx="130" cy="90" rx="70" ry="60" fill="hsla(350,60%,28%,0.28)"/>
+              <ellipse cx="60" cy="230" rx="80" ry="55" fill="hsla(200,40%,20%,0.22)"/>
+            </svg>
+            <span class="pct-badge">42% Done</span>
+            <div class="prog-bar" style="width:42%"></div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Abyssal Protocol</div>
+            <div class="card-meta">CH. 17 / 42</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(220,55%,16%)"/><stop offset="100%" stop-color="hsl(30,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c2)"/>
+              <ellipse cx="100" cy="110" rx="75" ry="65" fill="hsla(220,60%,28%,0.28)"/>
+              <ellipse cx="155" cy="250" rx="55" ry="45" fill="hsla(30,40%,20%,0.22)"/>
+            </svg>
+            <span class="pct-badge">12% Done</span>
+            <div class="prog-bar" style="width:12%"></div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Neon Genesis: Requiem</div>
+            <div class="card-meta">CH. 17 / 142</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(130,45%,14%)"/><stop offset="100%" stop-color="hsl(200,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c3)"/>
+              <ellipse cx="80" cy="95" rx="70" ry="58" fill="hsla(130,50%,24%,0.28)"/>
+              <ellipse cx="145" cy="235" rx="65" ry="50" fill="hsla(200,40%,20%,0.22)"/>
+            </svg>
+            <span class="pct-badge">75% Done</span>
+            <div class="prog-bar" style="width:75%"></div>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Sovereign of the Iron Garden</div>
+            <div class="card-meta">CH. 96 / 128</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Latest Updates ────────────────────────────────── -->
+      <div class="sec-head">
+        <span class="sec-title">Latest Updates</span>
+        <span class="sec-sub">see what's hot right now</span>
+        <a class="sec-action" href="#">View All</a>
+      </div>
+      <div class="grid-5">
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(280,40%,14%)"/><stop offset="100%" stop-color="hsl(30,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c4)"/>
+              <ellipse cx="110" cy="110" rx="65" ry="55" fill="hsla(280,50%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-green">Completed</span>
+            <span class="rating-badge">★ 4.7</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Twilight of the Forgotten Gods</div>
+            <div class="card-meta">CH. 96 / 96</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(30,40%,14%)"/><stop offset="100%" stop-color="hsl(350,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c5)"/>
+              <ellipse cx="90" cy="130" rx="68" ry="58" fill="hsla(30,45%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-green">Completed</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">The Blade's Echo</div>
+            <div class="card-meta">CH. 204 / 204</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(260,40%,14%)"/><stop offset="100%" stop-color="hsl(180,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c6)"/>
+              <ellipse cx="100" cy="100" rx="60" ry="55" fill="hsla(260,45%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Zero-Sum Horizon</div>
+            <div class="card-meta">CH. 44 / —</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(195,50%,14%)"/><stop offset="100%" stop-color="hsl(320,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c7)"/>
+              <ellipse cx="80" cy="140" rx="70" ry="60" fill="hsla(195,55%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Singularity Point</div>
+            <div class="card-meta">CH. 64 / —</div>
+          </div>
+        </div>
+        <div class="manga-card card-featured">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="c8" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(130,45%,14%)"/><stop offset="100%" stop-color="hsl(200,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#c8)"/>
+              <ellipse cx="80" cy="90" rx="70" ry="58" fill="hsla(130,50%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-red">Hot</span>
+            <span class="rating-badge">★ 4.4</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Sovereign of the Iron Garden</div>
+            <div class="card-meta">CH. 128 / —</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Recommendations ───────────────────────────────── -->
+      <div class="sec-head">
+        <span class="sec-title">Recommendations</span>
+        <span class="sec-sub">based on your reading preferences</span>
+        <a class="sec-action" href="#">View All</a>
+      </div>
+      <div class="grid-5">
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cA" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(90,40%,14%)"/><stop offset="100%" stop-color="hsl(15,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#cA)"/>
+              <ellipse cx="100" cy="110" rx="62" ry="55" fill="hsla(90,45%,22%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Whispers of the Black Woods</div>
+            <div class="card-meta">CH. 38 / —</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cB" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(240,45%,14%)"/><stop offset="100%" stop-color="hsl(0,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#cB)"/>
+              <ellipse cx="110" cy="120" rx="65" ry="55" fill="hsla(240,50%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Chronicles of the Obsidian Wyrm</div>
+            <div class="card-meta">CH. 220 / —</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cC" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(50,45%,14%)"/><stop offset="100%" stop-color="hsl(350,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#cC)"/>
+              <ellipse cx="90" cy="130" rx="65" ry="55" fill="hsla(50,50%,22%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Impact Frame: The Last Tournament</div>
+            <div class="card-meta">CH. 102 / —</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cD" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(330,45%,14%)"/><stop offset="100%" stop-color="hsl(30,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#cD)"/>
+              <ellipse cx="105" cy="115" rx="60" ry="52" fill="hsla(330,50%,24%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Velvet Noir: Stained Elegance</div>
+            <div class="card-meta">CH. 18 / —</div>
+          </div>
+        </div>
+        <div class="manga-card">
+          <div class="card-cover">
+            <svg class="cover-art" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+              <defs><linearGradient id="cE" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(220,55%,16%)"/><stop offset="100%" stop-color="hsl(30,30%,9%)"/></linearGradient></defs>
+              <rect width="200" height="300" fill="url(#cE)"/>
+              <ellipse cx="100" cy="110" rx="72" ry="62" fill="hsla(220,60%,28%,0.28)"/>
+            </svg>
+            <span class="card-badge badge-blue">Ongoing</span>
+            <span class="rating-badge">★ 4.8</span>
+          </div>
+          <div class="card-info">
+            <div class="card-title">Neon Genesis: Requiem</div>
+            <div class="card-meta">CH. 142 / —</div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="footer-copy">© 2024 NOAH Organization — MMS v0.1.0-alpha</span>
+      <nav class="footer-links">
+        <a class="footer-link" href="#">Terms</a>
+        <a class="footer-link" href="#">Privacy</a>
+        <a class="footer-link" href="#">Support</a>
+        <a class="footer-link" href="#">API</a>
+      </nav>
+    </footer>
+
+  </div><!-- .right-shell -->
+</div><!-- .app -->
+</body>
+</html>

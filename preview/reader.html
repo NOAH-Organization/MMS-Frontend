@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOAH MMS — Reader View</title>
+  <link rel="stylesheet" href="colors_and_type.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; background: #000; }
+
+    /* ── Full-bleed reader shell ───────────────────────────── */
+    .reader { display: flex; flex-direction: column; height: 100vh; background: #000; }
+
+    /* ── Reader topbar ────────────────────────────────────── */
+    .r-topbar {
+      position: sticky; top: 0; z-index: 100;
+      height: 64px; padding: 0 24px;
+      display: flex; align-items: center; gap: 24px;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--stroke-subtle);
+      flex-shrink: 0;
+    }
+    .r-brand {
+      font-family: var(--font-mono); font-weight: 700;
+      font-size: 14px; letter-spacing: 0.06em; color: var(--brand-red);
+      white-space: nowrap;
+    }
+    .r-divider { width: 1px; height: 20px; background: var(--stroke); flex-shrink: 0; }
+    .r-nav { display: flex; gap: 24px; }
+    .r-nav-link {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em;
+      text-transform: uppercase; color: var(--content-secondary); text-decoration: none;
+      padding: 4px 8px; border-radius: 4px;
+    }
+    .r-nav-link.active { color: var(--brand-red); border: 1px solid var(--brand-red); }
+
+    .r-breadcrumb {
+      margin-left: auto;
+      border: 1px solid var(--brand-red); border-radius: 4px;
+      padding: 6px 14px; display: flex; align-items: center; gap: 14px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em;
+    }
+    .bc-title { color: var(--content-primary); }
+    .bc-sep { color: var(--content-muted); }
+    .bc-chapter { color: var(--brand-red); }
+    .bc-group { color: var(--content-secondary); }
+
+    .r-icon-btn {
+      width: 40px; height: 40px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--content-secondary); background: none; border: none; cursor: pointer;
+    }
+
+    /* ── Body ─────────────────────────────────────────────── */
+    .r-body { display: flex; flex: 1; min-height: 0; }
+
+    /* ── Reader sidebar ───────────────────────────────────── */
+    .r-sidebar {
+      width: 260px; flex-shrink: 0;
+      padding: 20px; display: flex; flex-direction: column; gap: 16px;
+      background: #000; border-right: 1px solid var(--stroke-subtle);
+      overflow-y: auto;
+    }
+
+    .r-section-id {
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .rs-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--content-muted); }
+    .rs-chapter { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.06em; color: var(--brand-red); }
+    .rs-name { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.05em; color: var(--content-primary); }
+    .rs-pages { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; color: var(--content-muted); }
+
+    /* Nav tiles */
+    .r-nav-tile {
+      display: flex; align-items: center; gap: 12px;
+      height: 40px; padding: 0 12px; border-radius: var(--radius-md);
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+      border: 1px solid transparent; color: var(--content-secondary);
+      background: none; cursor: pointer; width: 100%;
+    }
+    .r-nav-tile.active { background: rgba(212,43,43,0.1); color: var(--brand-red); border-color: var(--brand-red); }
+
+    /* Reading mode */
+    .rs-mode-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--content-muted); margin-bottom: 6px; }
+    .mode-btns { display: flex; gap: 8px; }
+    .mode-btn {
+      flex: 1; height: 36px; border-radius: var(--radius-md);
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; text-transform: none;
+      border: none; cursor: pointer;
+    }
+    .mode-btn.active { background: var(--brand-red); color: #0D0D0D; }
+    .mode-btn:not(.active) { background: var(--surface-overlay); color: var(--content-primary); }
+
+    /* Fit options */
+    .fit-select {
+      width: 100%; height: 40px; padding: 0 12px;
+      background: var(--surface-overlay); border: 1px solid var(--stroke);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--content-primary); cursor: pointer;
+    }
+
+    /* Uploader strip */
+    .uploader-strip {
+      background: var(--surface-subtle); border: 1px solid var(--stroke-subtle);
+      border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .uploader-row { display: flex; align-items: center; gap: 10px; }
+    .uploader-icon {
+      width: 28px; height: 28px; border-radius: 4px; background: var(--brand-red);
+      display: flex; align-items: center; justify-content: center; color: #0D0D0D; flex-shrink: 0;
+    }
+    .uploader-info { display: flex; flex-direction: column; gap: 2px; }
+    .uploader-by { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--content-muted); }
+    .uploader-name { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.05em; color: var(--content-primary); }
+    .save-btn {
+      width: 100%; height: 36px; border-radius: var(--radius-md);
+      background: var(--surface-elevated); border: 1px solid var(--stroke); color: var(--content-primary);
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    }
+
+    /* ── Canvas ───────────────────────────────────────────── */
+    .r-canvas {
+      flex: 1; min-width: 0; overflow-y: auto;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 32px 24px 100px;
+      background: #000;
+    }
+
+    .page-placeholder {
+      width: min(720px, 100%); aspect-ratio: 2/3; margin-bottom: 16px;
+      position: relative; overflow: hidden;
+      background: #1a1a1a; border: 1px solid #2a2a2a;
+      flex-shrink: 0;
+    }
+    .page-panels {
+      position: absolute; inset: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 2fr 1fr 1fr; gap: 10px;
+    }
+    .panel-block { background: linear-gradient(135deg, #222, #0d0d0d); border: 1px solid #2a2a2a; }
+    .panel-block.full-row { grid-column: 1 / -1; }
+    .page-num {
+      position: absolute; bottom: 8px; right: 12px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em;
+      color: #555;
+    }
+
+    /* ── Floating page controls ───────────────────────────── */
+    .page-controls {
+      position: fixed; bottom: 24px; left: calc(260px + var(--w-sidebar, 0px) + 50%);
+      transform: translateX(-50%); z-index: 50;
+      display: flex; align-items: center; gap: 4px; padding: 6px;
+      border-radius: 9999px;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(12px);
+      border: 1px solid var(--stroke);
+    }
+
+    /* Redefine centered relative to canvas (sidebar is 260px) */
+    .page-controls {
+      left: calc(260px + (100vw - 260px) / 2);
+    }
+
+    .ctrl-btn {
+      width: 36px; height: 36px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--content-primary); background: none; border: none; cursor: pointer;
+    }
+    .page-counter {
+      padding: 0 14px;
+      font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em;
+      color: var(--content-primary); white-space: nowrap;
+    }
+    .page-counter em { font-style: normal; color: var(--content-muted); }
+  </style>
+</head>
+<body>
+<div class="reader">
+
+  <!-- ── Reader topbar ──────────────────────────────────── -->
+  <header class="r-topbar">
+    <span class="r-brand">KINETIC_ARCHIVE</span>
+    <span class="r-divider"></span>
+    <nav class="r-nav">
+      <a class="r-nav-link" href="#">Library</a>
+      <a class="r-nav-link active" href="#">History</a>
+    </nav>
+
+    <div class="r-breadcrumb">
+      <span class="bc-title">ABYSSAL PROTOCOL</span>
+      <span class="bc-sep">/</span>
+      <span class="bc-chapter">CH. 5: THE VOID</span>
+      <span class="bc-sep">/</span>
+      <span class="bc-group">Void Scans</span>
+    </div>
+
+    <button class="r-icon-btn" aria-label="Fullscreen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+    </button>
+    <button class="r-icon-btn" aria-label="Settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <a class="r-icon-btn" href="#" aria-label="Exit reader">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </a>
+  </header>
+
+  <!-- ── Body ───────────────────────────────────────────── -->
+  <div class="r-body">
+
+    <!-- Reader sidebar -->
+    <aside class="r-sidebar">
+
+      <div class="r-section-id">
+        <span class="rs-label">SECTION_ID</span>
+        <span class="rs-chapter">CHAPTER_005</span>
+        <span class="rs-name">THE_VOID</span>
+      </div>
+      <span class="rs-pages">P. 1 / 48</span>
+
+      <button class="r-nav-tile active">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        CHAPTER
+      </button>
+      <button class="r-nav-tile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        BOOKMARKS
+      </button>
+      <button class="r-nav-tile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        COMMENTS
+      </button>
+      <button class="r-nav-tile">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        GROUP
+      </button>
+
+      <!-- Reading mode -->
+      <div>
+        <div class="rs-mode-label">READING_MODE</div>
+        <div class="mode-btns">
+          <button class="mode-btn active">LONG_STRIP</button>
+          <button class="mode-btn">SINGLE_P</button>
+        </div>
+      </div>
+
+      <!-- Fit options -->
+      <div>
+        <div class="rs-mode-label">FIT_OPTIONS</div>
+        <div class="fit-select">
+          <span>FIT_WIDTH</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <!-- Uploader -->
+      <div class="uploader-strip">
+        <div class="uploader-row">
+          <div class="uploader-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+          </div>
+          <div class="uploader-info">
+            <span class="uploader-by">UPLOADED_BY</span>
+            <span class="uploader-name">VOID_SCANS</span>
+          </div>
+        </div>
+        <button class="save-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg>
+          Save_Progress
+        </button>
+      </div>
+
+    </aside>
+
+    <!-- ── Canvas ─────────────────────────────────────────── -->
+    <main class="r-canvas">
+
+      <!-- Page 1 -->
+      <div class="page-placeholder">
+        <div class="page-panels">
+          <div class="panel-block full-row"></div>
+          <div class="panel-block"></div>
+          <div class="panel-block"></div>
+          <div class="panel-block full-row"></div>
+        </div>
+        <span class="page-num">P. 1 / 48</span>
+      </div>
+
+      <!-- Page 2 -->
+      <div class="page-placeholder">
+        <div class="page-panels" style="grid-template-rows: 1fr 1fr 2fr;">
+          <div class="panel-block"></div>
+          <div class="panel-block"></div>
+          <div class="panel-block full-row"></div>
+          <div class="panel-block full-row"></div>
+        </div>
+        <span class="page-num">P. 2 / 48</span>
+      </div>
+
+      <!-- Page 3 -->
+      <div class="page-placeholder">
+        <div class="page-panels" style="grid-template-rows: 1fr 2fr 1fr;">
+          <div class="panel-block full-row"></div>
+          <div class="panel-block full-row"></div>
+          <div class="panel-block"></div>
+          <div class="panel-block"></div>
+        </div>
+        <span class="page-num">P. 3 / 48</span>
+      </div>
+
+    </main>
+
+  </div><!-- .r-body -->
+
+  <!-- ── Floating page controls ─────────────────────────── -->
+  <div class="page-controls" role="group" aria-label="Page navigation">
+    <button class="ctrl-btn" aria-label="First page" title="First page">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>
+    </button>
+    <button class="ctrl-btn" aria-label="Previous page" title="Previous">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
+    <span class="page-counter">01 <em>/ 48</em></span>
+    <button class="ctrl-btn" aria-label="Next page" title="Next">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <button class="ctrl-btn" aria-label="Last page" title="Last page">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>
+    </button>
+  </div>
+
+</div><!-- .reader -->
+</body>
+</html>
