@@ -1,6 +1,8 @@
 ---
 name: mms-frontend-design
 description: Create distinctive, production-grade HTML/CSS/JS interfaces for NOAH MMS (Manga Management System). Use when building page previews, component mockups, static prototypes, or any UI artifact following the NOAH MMS design system. Generates polished, brand-consistent standalone HTML output — dark theme, archival aesthetic, no Tailwind required.
+metadata: 
+  version: 1.0.0
 ---
 
 This skill guides creation of NOAH MMS frontend interfaces as **standalone HTML/CSS/JS files**. All output is production-quality, brand-consistent, and never requires a build step or Tailwind CDN. Every file must open directly in a browser.
@@ -103,7 +105,7 @@ Always define these at the top of every `<style>` block:
 
 ### Font Stack
 
-Import via Google Fonts in every HTML file:
+Prioritize import local fonts inside `assets` folder in every HTML file. Fallbacks to import via Google Fonts:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
