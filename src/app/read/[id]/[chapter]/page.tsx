@@ -15,13 +15,14 @@ import { ReaderShell } from "@/components/reader/ReaderShell";
 export default async function ReaderPage({
   params,
 }: {
-  params: { id: string; chapter: string };
+  params: Promise<{ id: string; chapter: string }>;
 }) {
-  const manga = await getMangaById(params.id);
+  const { id, chapter } = await params;
+  const manga = await getMangaById(id);
   if (!manga) notFound();
 
   // Chapter param is a URL fragment — coerce + floor to safe range.
-  const chapterNum = Math.max(1, Math.min(manga.chapters, parseInt(params.chapter, 10) || 1));
+  const chapterNum = Math.max(1, Math.min(manga.chapters, parseInt(chapter, 10) || 1));
 
   return <ReaderShell manga={manga} chapter={chapterNum} />;
 }

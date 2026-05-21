@@ -2,7 +2,7 @@
 name: mms-frontend-code-convention
 description: Apply NOAH MMS code conventions to all frontend code written in this session. Use when writing, reviewing, or refactoring TypeScript, React, or Next.js code in the MMS Frontend project.
 metadata:
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # MMS Frontend Code Conventions
@@ -121,6 +121,42 @@ Document all exported functions:
 - Keep project files outside `app/`; `app/` contains routing files only (`page`, `layout`, `loading`, `not-found`, etc.)
 - Use `<Link>` instead of `<a>`
 - Set cookies server-side via the Next.js `cookies` API to prevent client-side tampering
+
+### Async Dynamic APIs (Next.js 15+)
+
+In Next.js 15, the following APIs are **asynchronous** and must never be accessed synchronously:
+
+**Dynamic props** — `params` and `searchParams` on pages, layouts, metadata functions, and route handlers.
+
+**`next/headers` functions** — `cookies()`, `headers()`, `draftMode()`.
+
+**Rules:**
+
+- In server components and route handlers (`async function`), always `await` the value before reading any property. Delay the `await` until the first point of use to keep earlier rendering static:
+
+  ```tsx
+  // page.tsx (Server Component)
+  export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+      const { id } = await params;
+      const cookieStore = await cookies();
+      // ...
+  }
+  ```
+
+- In client components (`'use client'`), unwrap the Promise with `React.use()` — never `await` inside a non-async component:
+
+  ```tsx
+  'use client';
+  import { use } from 'react';
+
+  export default function Page({ params }: { params: Promise<{ id: string }> }) {
+      const { id } = use(params);
+      // ...
+  }
+  ```
+
+- Never spread (`{...params}`), destructure, or iterate (`for…of`, `[...headers()]`) these values before awaiting/unwrapping them.
+- Type all dynamic props as `Promise<…>` in function signatures — e.g. `params: Promise<{ id: string }>`, `searchParams: Promise<{ q?: string }>`.
 
 ---
 

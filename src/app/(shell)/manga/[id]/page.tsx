@@ -17,9 +17,10 @@ import { ChapterList } from "@/components/manga/ChapterList";
 export default async function MangaDetailPage({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }) {
-  const manga = (await getMangaById(params.id)) ?? (await getMangaById(DEFAULT_DETAIL_ID));
+  const { id } = await params;
+  const manga = (await getMangaById(id)) ?? (await getMangaById(DEFAULT_DETAIL_ID));
   if (!manga) notFound();
 
   const chapters = await getChapters(manga.id);
